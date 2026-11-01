@@ -1,0 +1,52 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Report files not to push
+*.pdf
+*.docx
+*.pptx
+*.ppt
+*.xlsx
+*.xls
+KLTN_OngMat.mdl
+RationalRose_Diagrams/
+*Báo\ cáo*
+*Báo\ cáo*.*
+
+# Secrets / environment
+**/.env
+**/.env.*
+**/google-services.json
+**/firebase*.json
+
+# Node / backend
+admin-web-ongmat/node_modules/
+admin-web-ongmat/.env
+admin-web-ongmat/.env.*
+admin-web-ongmat/uploads/
+admin-web-ongmat/public/images/
+admin-web-ongmat/npm-debug.log*
+admin-web-ongmat/*.log
+
+# Flutter / mobile
+mobile_ongmat/.dart_tool/
+mobile_ongmat/build/
+mobile_ongmat/.packages
+mobile_ongmat/.pub-cache/
+mobile_ongmat/.idea/
+mobile_ongmat/.fvm/
+mobile_ongmat/.metadata
+mobile_ongmat/android/.gradle/
+mobile_ongmat/android/local.properties
+mobile_ongmat/ios/Pods/
+mobile_ongmat/macos/Pods/
+
+# General build artifacts
+**/dist/
+**/coverage/
+**/.cache/
