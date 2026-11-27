@@ -23,6 +23,8 @@ RationalRose_Diagrams/
 **/.env.*
 **/google-services.json
 **/firebase*.json
+certs/*
+!certs/.gitkeep
 
 # Node / backend
 admin-web-ongmat/node_modules/

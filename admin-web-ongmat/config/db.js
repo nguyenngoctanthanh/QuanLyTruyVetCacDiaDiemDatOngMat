@@ -26,18 +26,28 @@ const dbConfig = {
     }
 };
 
-const poolPromise = hasSqlConfig
-    ? new sql.ConnectionPool(dbConfig)
-        .connect()
-        .then(pool => {
+const connectWithRetry = async ({ retries = 12, delayMs = 5000 } = {}) => {
+    let lastError;
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+            const pool = await new sql.ConnectionPool(dbConfig).connect();
             console.log('✅ Kết nối CSDL QL_OngMat trên SQL Server thành công!');
             return pool;
-        })
-        .catch(err => {
-            console.warn('⚠️ Không thể kết nối SQL Server, chuyển sang chế độ demo:', err.message);
-            return null;
-        })
-    : Promise.resolve(null);
+        } catch (err) {
+            lastError = err;
+            console.warn(`⚠️ Thử kết nối SQL Server lần ${attempt}/${retries} thất bại: ${err.message}`);
+            if (attempt < retries) {
+                await new Promise(resolve => setTimeout(resolve, delayMs));
+            }
+        }
+    }
+
+    console.warn('⚠️ Không thể kết nối SQL Server sau nhiều lần thử, chuyển sang chế độ demo:', lastError?.message || 'Unknown error');
+    return null;
+};
+
+const poolPromise = hasSqlConfig ? connectWithRetry() : Promise.resolve(null);
 
 if (!hasSqlConfig) {
     console.warn('⚠️ Chưa cấu hình biến môi trường SQL Server, backend sẽ chạy ở chế độ demo cho mobile app.');

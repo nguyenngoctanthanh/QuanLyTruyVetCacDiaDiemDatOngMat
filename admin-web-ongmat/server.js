@@ -1,10 +1,37 @@
 require('dotenv').config(); 
 const express = require('express');
+const http = require('http');
+const https = require('https');
 const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
 const session = require('express-session');
+const { Server } = require('socket.io');
 const app = express();
+
+const tlsOptions = (() => {
+    const httpsEnabled = String(process.env.HTTPS_ENABLED || '').toLowerCase() === 'true';
+    if (!httpsEnabled) return null;
+
+    const keyPath = process.env.SSL_KEY_PATH || path.join(__dirname, 'certs', 'server.key');
+    const certPath = process.env.SSL_CERT_PATH || path.join(__dirname, 'certs', 'server.crt');
+
+    if (!fs.existsSync(keyPath) || !fs.existsSync(certPath)) {
+        console.warn('⚠️ HTTPS đã bật nhưng chưa tìm thấy file cert/key. Chuyển sang HTTP để đảm bảo ứng dụng vẫn chạy.');
+        return null;
+    }
+
+    return {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath)
+    };
+})();
+
+const server = tlsOptions ? https.createServer(tlsOptions, app) : http.createServer(app);
+const io = new Server(server, { cors: { origin: '*' } });
+
+const { registerSocketServer } = require('./services/websocketService');
+registerSocketServer(io);
 
 const diaDiemController = require('./controllers/diaDiemController');
 const { ensureDemoUsers } = require('./config/seedDemoUsers');
@@ -31,6 +58,7 @@ if (!fs.existsSync(uploadDir)) {
 app.use('/uploads', express.static(uploadDir));
 
 app.use('/api/otp', require('./routes/otpRoutes'));
+app.use('/api/advanced', require('./routes/advanced'));
 
 // Tuyến đường OTP & Ký hợp đồng
 app.post('/api/mobile/contracts/:id/otp', requireAuth, authController.requestContractOtp);
@@ -47,7 +75,7 @@ app.put('/api/mobile/contracts/:id/ky', requireAuth, authController.signContract
 // 1. CẤU HÌNH SESSION (DÀNH RIÊNG CHO WEB ADMIN)
 // =========================================================
 app.use(session({
-    secret: 'ongmat_session_secret_2026',
+    secret: process.env.SESSION_SECRET || 'ongmat_session_secret_2026',
     resave: false,
     saveUninitialized: false,
     cookie: { maxAge: 24 * 60 * 60 * 1000 }
@@ -312,8 +340,10 @@ app.use('/', requireAdmin, adminRoutes);
 // KHỞI ĐỘNG SERVER
 // =========================================================
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', async () => {
-    console.log(`🚀 Server đang chạy tại: http://localhost:${PORT}`);
+const protocol = tlsOptions ? 'https' : 'http';
+server.listen(PORT, '0.0.0.0', async () => {
+    console.log(`🚀 Server đang chạy tại: ${protocol}://localhost:${PORT}`);
+    console.log('🔌 WebSocket realtime đang hoạt động');
     try {
         await ensureBeekeepingSchema();
         await ensureDemoUsers();

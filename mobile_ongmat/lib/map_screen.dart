@@ -32,7 +32,8 @@ class _MapScreenState extends State<MapScreen> {
   // --- CÁC TIÊU CHÍ BỘ LỌC ĐA NĂNG ---
   String? _provinceFilter; // Địa điểm / Tỉnh thành
   double? _radiusKm; // Khoảng cách GPS
-  String? _capacityFilter; // Sức chứa đàn ong ('small': <30, 'medium': 30-80, 'large': >80)
+  String?
+  _capacityFilter; // Sức chứa đàn ong ('small': <30, 'medium': 30-80, 'large': >80)
   String? _priceFilter; // Giá thuê ('under800', '800to1500', 'over1500')
   String? _flowerFilter; // Loài hoa đặc trưng
   String? _climateFilter; // Khí hậu tại địa điểm
@@ -75,7 +76,9 @@ class _MapScreenState extends State<MapScreen> {
     set.addAll(_beeCatalog);
     for (final l in (_all ?? [])) {
       final b = (l['loaiOngPhuHop'] ?? '').toString().trim();
-      if (b.isNotEmpty && !b.toLowerCase().contains('mọi loài') && !b.toLowerCase().contains('tất cả')) {
+      if (b.isNotEmpty &&
+          !b.toLowerCase().contains('mọi loài') &&
+          !b.toLowerCase().contains('tất cả')) {
         set.add(b);
       }
     }
@@ -158,7 +161,9 @@ class _MapScreenState extends State<MapScreen> {
         try {
           final avail = await ApiService.getAvailableLocations();
           for (final a in avail) {
-            if (!locations.any((l) => '${l['maDiaDiem']}' == '${a['maDiaDiem']}')) {
+            if (!locations.any(
+              (l) => '${l['maDiaDiem']}' == '${a['maDiaDiem']}',
+            )) {
               locations.add(a);
             }
           }
@@ -170,12 +175,14 @@ class _MapScreenState extends State<MapScreen> {
       // Tải danh mục loài hoa và giống ong động từ Admin CSDL
       try {
         final catalog = await ApiService.getSpeciesCatalog();
-        final flowers = (catalog['flowers'] as List?)
+        final flowers =
+            (catalog['flowers'] as List?)
                 ?.map((e) => (e['tenLoaiHoa'] ?? '').toString().trim())
                 .where((s) => s.isNotEmpty)
                 .toList() ??
             [];
-        final bees = (catalog['bees'] as List?)
+        final bees =
+            (catalog['bees'] as List?)
                 ?.map((e) => (e['tenLoaiOng'] ?? '').toString().trim())
                 .where((s) => s.isNotEmpty)
                 .toList() ??
@@ -239,8 +246,10 @@ class _MapScreenState extends State<MapScreen> {
 
       // 4. Giá thuê
       if (_priceFilter != null) {
-        if (_priceFilter == 'under800' && (price <= 0 || price > 800000)) return false;
-        if (_priceFilter == '800to1500' && (price < 800000 || price > 1500000)) return false;
+        if (_priceFilter == 'under800' && (price <= 0 || price > 800000))
+          return false;
+        if (_priceFilter == '800to1500' && (price < 800000 || price > 1500000))
+          return false;
         if (_priceFilter == 'over1500' && price < 1500000) return false;
       }
 
@@ -249,7 +258,8 @@ class _MapScreenState extends State<MapScreen> {
         final target = _flowerFilter!.toLowerCase();
         final clean = target.replaceAll('hoa', '').trim();
         final flLow = flowerStr.toLowerCase();
-        final matches = flLow.contains(target) ||
+        final matches =
+            flLow.contains(target) ||
             flLow.contains(clean) ||
             target.contains(flLow) ||
             clean.split(',').any((p) => flLow.contains(p.trim())) ||
@@ -270,7 +280,8 @@ class _MapScreenState extends State<MapScreen> {
       if (_beeFilter != null) {
         final target = _beeFilter!.toLowerCase();
         final beeLow = beeStr.toLowerCase();
-        final isUniversal = beeLow.contains('mọi loài') || beeLow.contains('đa loài');
+        final isUniversal =
+            beeLow.contains('mọi loài') || beeLow.contains('đa loài');
         if (!isUniversal) {
           final tokens = target
               .replaceAll('(', ' ')
@@ -297,8 +308,11 @@ class _MapScreenState extends State<MapScreen> {
     }).toList();
 
     if (_me != null) {
-      list.sort((a, b) =>
-          (_distance(a) ?? double.infinity).compareTo(_distance(b) ?? double.infinity));
+      list.sort(
+        (a, b) => (_distance(a) ?? double.infinity).compareTo(
+          _distance(b) ?? double.infinity,
+        ),
+      );
     }
     return list;
   }
@@ -347,10 +361,12 @@ class _MapScreenState extends State<MapScreen> {
         return true;
       }
     }
-    if (target.contains('hà nội') && (addr.contains('hn') || addr.contains('ha noi'))) {
+    if (target.contains('hà nội') &&
+        (addr.contains('hn') || addr.contains('ha noi'))) {
       return true;
     }
-    if (target.contains('đà nẵng') && (addr.contains('đn') || addr.contains('da nang'))) {
+    if (target.contains('đà nẵng') &&
+        (addr.contains('đn') || addr.contains('da nang'))) {
       return true;
     }
     if (target.contains('bà rịa') && addr.contains('vũng tàu')) {
@@ -398,10 +414,13 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _chatWithLandowner(Json farm) async {
     int? partnerId = int.tryParse('${farm['maChuDat']}');
-    String partnerName = (farm['tenChuDat'] != null && farm['tenChuDat'].toString().trim().isNotEmpty)
+    String partnerName =
+        (farm['tenChuDat'] != null &&
+            farm['tenChuDat'].toString().trim().isNotEmpty)
         ? farm['tenChuDat'].toString().trim()
         : 'Chủ đất';
-    String partnerPhone = farm['sdtChuDat']?.toString() ?? farm['soDienThoai']?.toString() ?? '';
+    String partnerPhone =
+        farm['sdtChuDat']?.toString() ?? farm['soDienThoai']?.toString() ?? '';
 
     // Nếu partnerId trống hoặc 0, tự động tra cứu từ backend chat theo số điện thoại hoặc tên
     if (partnerId == null || partnerId == 0) {
@@ -417,7 +436,9 @@ class _MapScreenState extends State<MapScreen> {
           }
         } catch (_) {}
       }
-      if ((partnerId == null || partnerId == 0) && partnerName != 'Chủ đất' && partnerName != 'Tôi') {
+      if ((partnerId == null || partnerId == 0) &&
+          partnerName != 'Chủ đất' &&
+          partnerName != 'Tôi') {
         try {
           final found = await ApiService.searchChatUsers(partnerName);
           if (found.isNotEmpty) {
@@ -432,18 +453,27 @@ class _MapScreenState extends State<MapScreen> {
           }
         } catch (_) {}
       }
-      if ((partnerId == null || partnerId == 0) && partnerName.toLowerCase().contains('demo')) {
+      if ((partnerId == null || partnerId == 0) &&
+          partnerName.toLowerCase().contains('demo')) {
         partnerId = 2; // ID mặc định của Chủ đất Demo
       }
     }
 
     if (partnerId == null || partnerId == 0) {
-      if (mounted) showSnack(context, 'Không tìm thấy thông tin tài khoản của chủ đất để nhắn tin.');
+      if (mounted)
+        showSnack(
+          context,
+          'Không tìm thấy thông tin tài khoản của chủ đất để nhắn tin.',
+        );
       return;
     }
 
     if (partnerId == _myId && _myId > 0) {
-      if (mounted) showSnack(context, 'Đây là đất của bạn, không thể tự nhắn tin cho chính mình.');
+      if (mounted)
+        showSnack(
+          context,
+          'Đây là đất của bạn, không thể tự nhắn tin cho chính mình.',
+        );
       return;
     }
 
@@ -495,13 +525,19 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.tune_rounded, color: Color(0xFFD97706)),
+                            const Icon(
+                              Icons.tune_rounded,
+                              color: Color(0xFFD97706),
+                            ),
                             const SizedBox(width: 8),
                             const Text(
                               'Bộ lọc tìm kiếm đất',
@@ -514,7 +550,10 @@ class _MapScreenState extends State<MapScreen> {
                             if (_activeFilterCount > 0) ...[
                               const SizedBox(width: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFEA580C),
                                   borderRadius: BorderRadius.circular(10),
@@ -537,7 +576,10 @@ class _MapScreenState extends State<MapScreen> {
                             setModalState(() {});
                             setState(() {});
                           },
-                          child: const Text('Đặt lại', style: TextStyle(color: Color(0xFFEF4444))),
+                          child: const Text(
+                            'Đặt lại',
+                            style: TextStyle(color: Color(0xFFEF4444)),
+                          ),
                         ),
                       ],
                     ),
@@ -547,350 +589,389 @@ class _MapScreenState extends State<MapScreen> {
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
-                          // 1. Địa điểm / Tỉnh thành (Dạng menu sổ xuống đầy đủ 63 tỉnh thành)
-                          _buildSectionTitle(Icons.place_rounded, 'Địa điểm / Tỉnh thành (Toàn quốc)'),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: _provinceFilter != null ? const Color(0xFFD97706) : const Color(0xFFCBD5E1),
-                                width: _provinceFilter != null ? 1.6 : 1,
-                              ),
+                        // 1. Địa điểm / Tỉnh thành (Dạng menu sổ xuống đầy đủ 63 tỉnh thành)
+                        _buildSectionTitle(
+                          Icons.place_rounded,
+                          'Địa điểm / Tỉnh thành (Toàn quốc)',
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: _provinceFilter != null
+                                  ? const Color(0xFFD97706)
+                                  : const Color(0xFFCBD5E1),
+                              width: _provinceFilter != null ? 1.6 : 1,
                             ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                isExpanded: true,
-                                value: _provinceFilter ?? 'Tất cả tỉnh thành',
-                                icon: const Icon(Icons.arrow_drop_down_circle_rounded, color: Color(0xFFD97706)),
-                                menuMaxHeight: 360,
-                                items: kAllProvincesOfVietnam.map((prov) {
-                                  final isAll = prov == 'Tất cả tỉnh thành';
-                                  return DropdownMenuItem<String>(
-                                    value: prov,
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          isAll ? Icons.public_rounded : Icons.location_on_rounded,
-                                          size: 16,
-                                          color: isAll ? const Color(0xFFD97706) : const Color(0xFF64748B),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            prov,
-                                            style: TextStyle(
-                                              fontWeight: isAll ? FontWeight.bold : FontWeight.w500,
-                                              color: const Color(0xFF1E293B),
-                                              fontSize: 13.5,
-                                            ),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value: _provinceFilter ?? 'Tất cả tỉnh thành',
+                              icon: const Icon(
+                                Icons.arrow_drop_down_circle_rounded,
+                                color: Color(0xFFD97706),
+                              ),
+                              menuMaxHeight: 360,
+                              items: kAllProvincesOfVietnam.map((prov) {
+                                final isAll = prov == 'Tất cả tỉnh thành';
+                                return DropdownMenuItem<String>(
+                                  value: prov,
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        isAll
+                                            ? Icons.public_rounded
+                                            : Icons.location_on_rounded,
+                                        size: 16,
+                                        color: isAll
+                                            ? const Color(0xFFD97706)
+                                            : const Color(0xFF64748B),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          prov,
+                                          style: TextStyle(
+                                            fontWeight: isAll
+                                                ? FontWeight.bold
+                                                : FontWeight.w500,
+                                            color: const Color(0xFF1E293B),
+                                            fontSize: 13.5,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (val) {
-                                  final selected = (val == null || val == 'Tất cả tỉnh thành') ? null : val;
-                                  setModalState(() => _provinceFilter = selected);
-                                  setState(() => _provinceFilter = selected);
-                                  _autoFocusSelectedFarms();
-                                },
-                              ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (val) {
+                                final selected =
+                                    (val == null || val == 'Tất cả tỉnh thành')
+                                    ? null
+                                    : val;
+                                setModalState(() => _provinceFilter = selected);
+                                setState(() => _provinceFilter = selected);
+                                _autoFocusSelectedFarms();
+                              },
                             ),
                           ),
-                          const SizedBox(height: 18),
+                        ),
+                        const SizedBox(height: 18),
 
-                          // 2. Khoảng cách
-                          _buildSectionTitle(Icons.near_me_rounded, 'Khoảng cách vị trí'),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _buildChoiceChip(
-                                label: 'Tất cả khoảng cách',
-                                selected: _radiusKm == null,
-                                onSelected: () {
-                                  setModalState(() => _radiusKm = null);
-                                  setState(() => _radiusKm = null);
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '< 15 km (Gần tôi)',
-                                selected: _radiusKm == 15,
-                                onSelected: () {
-                                  setModalState(() => _radiusKm = 15);
-                                  setState(() => _radiusKm = 15);
-                                  if (_me == null) {
-                                    _nearMeWithRadius(15).then((_) {
-                                      if (mounted) {
-                                        setModalState(() {});
-                                        setState(() {});
-                                      }
-                                    });
-                                  }
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '< 30 km',
-                                selected: _radiusKm == 30,
-                                onSelected: () {
-                                  setModalState(() => _radiusKm = 30);
-                                  setState(() => _radiusKm = 30);
-                                  if (_me == null) {
-                                    _nearMeWithRadius(30).then((_) {
-                                      if (mounted) {
-                                        setModalState(() {});
-                                        setState(() {});
-                                      }
-                                    });
-                                  }
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '< 50 km',
-                                selected: _radiusKm == 50,
-                                onSelected: () {
-                                  setModalState(() => _radiusKm = 50);
-                                  setState(() => _radiusKm = 50);
-                                  if (_me == null) {
-                                    _nearMeWithRadius(50).then((_) {
-                                      if (mounted) {
-                                        setModalState(() {});
-                                        setState(() {});
-                                      }
-                                    });
-                                  }
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '< 100 km',
-                                selected: _radiusKm == 100,
-                                onSelected: () {
-                                  setModalState(() => _radiusKm = 100);
-                                  setState(() => _radiusKm = 100);
-                                  if (_me == null) {
-                                    _nearMeWithRadius(100).then((_) {
-                                      if (mounted) {
-                                        setModalState(() {});
-                                        setState(() {});
-                                      }
-                                    });
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
+                        // 2. Khoảng cách
+                        _buildSectionTitle(
+                          Icons.near_me_rounded,
+                          'Khoảng cách vị trí',
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _buildChoiceChip(
+                              label: 'Tất cả khoảng cách',
+                              selected: _radiusKm == null,
+                              onSelected: () {
+                                setModalState(() => _radiusKm = null);
+                                setState(() => _radiusKm = null);
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '< 15 km (Gần tôi)',
+                              selected: _radiusKm == 15,
+                              onSelected: () {
+                                setModalState(() => _radiusKm = 15);
+                                setState(() => _radiusKm = 15);
+                                if (_me == null) {
+                                  _nearMeWithRadius(15).then((_) {
+                                    if (mounted) {
+                                      setModalState(() {});
+                                      setState(() {});
+                                    }
+                                  });
+                                }
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '< 30 km',
+                              selected: _radiusKm == 30,
+                              onSelected: () {
+                                setModalState(() => _radiusKm = 30);
+                                setState(() => _radiusKm = 30);
+                                if (_me == null) {
+                                  _nearMeWithRadius(30).then((_) {
+                                    if (mounted) {
+                                      setModalState(() {});
+                                      setState(() {});
+                                    }
+                                  });
+                                }
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '< 50 km',
+                              selected: _radiusKm == 50,
+                              onSelected: () {
+                                setModalState(() => _radiusKm = 50);
+                                setState(() => _radiusKm = 50);
+                                if (_me == null) {
+                                  _nearMeWithRadius(50).then((_) {
+                                    if (mounted) {
+                                      setModalState(() {});
+                                      setState(() {});
+                                    }
+                                  });
+                                }
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '< 100 km',
+                              selected: _radiusKm == 100,
+                              onSelected: () {
+                                setModalState(() => _radiusKm = 100);
+                                setState(() => _radiusKm = 100);
+                                if (_me == null) {
+                                  _nearMeWithRadius(100).then((_) {
+                                    if (mounted) {
+                                      setModalState(() {});
+                                      setState(() {});
+                                    }
+                                  });
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
 
-                          // 2. Số lượng đàn ong / Sức chứa
-                          _buildSectionTitle(Icons.hive_rounded, 'Số lượng đàn ong / Sức chứa'),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              _buildChoiceChip(
-                                label: 'Mọi quy mô',
-                                selected: _capacityFilter == null,
-                                onSelected: () {
-                                  setModalState(() => _capacityFilter = null);
-                                  setState(() => _capacityFilter = null);
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: 'Nhỏ (< 30 thùng)',
-                                selected: _capacityFilter == 'small',
-                                onSelected: () {
-                                  setModalState(() => _capacityFilter = 'small');
-                                  setState(() => _capacityFilter = 'small');
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: 'Vừa (30 - 80 thùng)',
-                                selected: _capacityFilter == 'medium',
-                                onSelected: () {
-                                  setModalState(() => _capacityFilter = 'medium');
-                                  setState(() => _capacityFilter = 'medium');
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: 'Lớn (> 80 thùng)',
-                                selected: _capacityFilter == 'large',
-                                onSelected: () {
-                                  setModalState(() => _capacityFilter = 'large');
-                                  setState(() => _capacityFilter = 'large');
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
+                        // 2. Số lượng đàn ong / Sức chứa
+                        _buildSectionTitle(
+                          Icons.hive_rounded,
+                          'Số lượng đàn ong / Sức chứa',
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            _buildChoiceChip(
+                              label: 'Mọi quy mô',
+                              selected: _capacityFilter == null,
+                              onSelected: () {
+                                setModalState(() => _capacityFilter = null);
+                                setState(() => _capacityFilter = null);
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: 'Nhỏ (< 30 thùng)',
+                              selected: _capacityFilter == 'small',
+                              onSelected: () {
+                                setModalState(() => _capacityFilter = 'small');
+                                setState(() => _capacityFilter = 'small');
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: 'Vừa (30 - 80 thùng)',
+                              selected: _capacityFilter == 'medium',
+                              onSelected: () {
+                                setModalState(() => _capacityFilter = 'medium');
+                                setState(() => _capacityFilter = 'medium');
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: 'Lớn (> 80 thùng)',
+                              selected: _capacityFilter == 'large',
+                              onSelected: () {
+                                setModalState(() => _capacityFilter = 'large');
+                                setState(() => _capacityFilter = 'large');
+                              },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
 
-                          // 3. Mức giá thuê
-                          _buildSectionTitle(Icons.payments_rounded, 'Mức giá thuê đất'),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              _buildChoiceChip(
-                                label: 'Mọi mức giá',
-                                selected: _priceFilter == null,
-                                onSelected: () {
-                                  setModalState(() => _priceFilter = null);
-                                  setState(() => _priceFilter = null);
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '< 800.000 đ/tháng',
-                                selected: _priceFilter == 'under800',
-                                onSelected: () {
-                                  setModalState(() => _priceFilter = 'under800');
-                                  setState(() => _priceFilter = 'under800');
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '800k - 1.5 triệu/tháng',
-                                selected: _priceFilter == '800to1500',
-                                onSelected: () {
-                                  setModalState(() => _priceFilter = '800to1500');
-                                  setState(() => _priceFilter = '800to1500');
-                                },
-                              ),
-                              _buildChoiceChip(
-                                label: '> 1.5 triệu/tháng',
-                                selected: _priceFilter == 'over1500',
-                                onSelected: () {
-                                  setModalState(() => _priceFilter = 'over1500');
-                                  setState(() => _priceFilter = 'over1500');
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
+                        // 3. Mức giá thuê
+                        _buildSectionTitle(
+                          Icons.payments_rounded,
+                          'Mức giá thuê đất',
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            _buildChoiceChip(
+                              label: 'Mọi mức giá',
+                              selected: _priceFilter == null,
+                              onSelected: () {
+                                setModalState(() => _priceFilter = null);
+                                setState(() => _priceFilter = null);
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '< 800.000 đ/tháng',
+                              selected: _priceFilter == 'under800',
+                              onSelected: () {
+                                setModalState(() => _priceFilter = 'under800');
+                                setState(() => _priceFilter = 'under800');
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '800k - 1.5 triệu/tháng',
+                              selected: _priceFilter == '800to1500',
+                              onSelected: () {
+                                setModalState(() => _priceFilter = '800to1500');
+                                setState(() => _priceFilter = '800to1500');
+                              },
+                            ),
+                            _buildChoiceChip(
+                              label: '> 1.5 triệu/tháng',
+                              selected: _priceFilter == 'over1500',
+                              onSelected: () {
+                                setModalState(() => _priceFilter = 'over1500');
+                                setState(() => _priceFilter = 'over1500');
+                              },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
 
-                          // 4. Loài hoa đặc trưng
-                          _buildSectionTitle(
-                              Icons.local_florist_rounded, 'Loài hoa đặc trưng / Nguồn mật'),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
+                        // 4. Loài hoa đặc trưng
+                        _buildSectionTitle(
+                          Icons.local_florist_rounded,
+                          'Loài hoa đặc trưng / Nguồn mật',
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _buildChoiceChip(
+                              label: 'Tất cả loài hoa',
+                              selected: _flowerFilter == null,
+                              onSelected: () {
+                                setModalState(() => _flowerFilter = null);
+                                setState(() => _flowerFilter = null);
+                              },
+                            ),
+                            for (final f in _effectiveFlowers)
                               _buildChoiceChip(
-                                label: 'Tất cả loài hoa',
-                                selected: _flowerFilter == null,
+                                label: f,
+                                selected: _flowerFilter == f,
                                 onSelected: () {
-                                  setModalState(() => _flowerFilter = null);
-                                  setState(() => _flowerFilter = null);
-                                },
-                              ),
-                              for (final f in _effectiveFlowers)
-                                _buildChoiceChip(
-                                  label: f,
-                                  selected: _flowerFilter == f,
-                                  onSelected: () {
-                                    final val = (_flowerFilter == f ? null : f);
-                                    setModalState(() => _flowerFilter = val);
-                                    setState(() => _flowerFilter = val);
-                                    _autoFocusSelectedFarms();
-                                  },
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-
-                          // 5. Khí hậu
-                          _buildSectionTitle(Icons.wb_sunny_rounded, 'Khí hậu tại địa điểm'),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _buildChoiceChip(
-                                label: 'Mọi khí hậu',
-                                selected: _climateFilter == null,
-                                onSelected: () {
-                                  setModalState(() => _climateFilter = null);
-                                  setState(() => _climateFilter = null);
+                                  final val = (_flowerFilter == f ? null : f);
+                                  setModalState(() => _flowerFilter = val);
+                                  setState(() => _flowerFilter = val);
                                   _autoFocusSelectedFarms();
                                 },
                               ),
-                              for (final c in [
-                                'Ôn đới',
-                                'Cao nguyên',
-                                'Nhiệt đới',
-                              ])
-                                _buildChoiceChip(
-                                  label: c == 'Ôn đới'
-                                      ? 'Ôn đới mát mẻ'
-                                      : (c == 'Cao nguyên'
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+
+                        // 5. Khí hậu
+                        _buildSectionTitle(
+                          Icons.wb_sunny_rounded,
+                          'Khí hậu tại địa điểm',
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _buildChoiceChip(
+                              label: 'Mọi khí hậu',
+                              selected: _climateFilter == null,
+                              onSelected: () {
+                                setModalState(() => _climateFilter = null);
+                                setState(() => _climateFilter = null);
+                                _autoFocusSelectedFarms();
+                              },
+                            ),
+                            for (final c in [
+                              'Ôn đới',
+                              'Cao nguyên',
+                              'Nhiệt đới',
+                            ])
+                              _buildChoiceChip(
+                                label: c == 'Ôn đới'
+                                    ? 'Ôn đới mát mẻ'
+                                    : (c == 'Cao nguyên'
                                           ? 'Cao nguyên ôn hòa'
                                           : 'Nhiệt đới nắng ấm'),
-                                  selected: _climateFilter == c,
-                                  onSelected: () {
-                                    final val = (_climateFilter == c ? null : c);
-                                    setModalState(() => _climateFilter = val);
-                                    setState(() => _climateFilter = val);
-                                    _autoFocusSelectedFarms();
-                                  },
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-
-                          // 6. Thích hợp loại ong gì
-                          _buildSectionTitle(
-                              Icons.pest_control_rounded, 'Thích hợp cho loài ong gì'),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _buildChoiceChip(
-                                label: 'Mọi loài ong',
-                                selected: _beeFilter == null,
+                                selected: _climateFilter == c,
                                 onSelected: () {
-                                  setModalState(() => _beeFilter = null);
-                                  setState(() => _beeFilter = null);
+                                  final val = (_climateFilter == c ? null : c);
+                                  setModalState(() => _climateFilter = val);
+                                  setState(() => _climateFilter = val);
                                   _autoFocusSelectedFarms();
                                 },
                               ),
-                              for (final b in _effectiveBees)
-                                _buildChoiceChip(
-                                  label: b,
-                                  selected: _beeFilter == b,
-                                  onSelected: () {
-                                    final val = (_beeFilter == b ? null : b);
-                                    setModalState(() => _beeFilter = val);
-                                    setState(() => _beeFilter = val);
-                                    _autoFocusSelectedFarms();
-                                  },
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                        ],
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+
+                        // 6. Thích hợp loại ong gì
+                        _buildSectionTitle(
+                          Icons.pest_control_rounded,
+                          'Thích hợp cho loài ong gì',
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _buildChoiceChip(
+                              label: 'Mọi loài ong',
+                              selected: _beeFilter == null,
+                              onSelected: () {
+                                setModalState(() => _beeFilter = null);
+                                setState(() => _beeFilter = null);
+                                _autoFocusSelectedFarms();
+                              },
+                            ),
+                            for (final b in _effectiveBees)
+                              _buildChoiceChip(
+                                label: b,
+                                selected: _beeFilter == b,
+                                onSelected: () {
+                                  final val = (_beeFilter == b ? null : b);
+                                  setModalState(() => _beeFilter = val);
+                                  setState(() => _beeFilter = val);
+                                  _autoFocusSelectedFarms();
+                                },
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        backgroundColor: const Color(0xFFD97706),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(modalContext).pop(),
+                      child: Text(
+                        'Xem kết quả (${_farms.length} địa điểm)',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                          backgroundColor: const Color(0xFFD97706),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed: () => Navigator.of(modalContext).pop(),
-                        child: Text(
-                          'Xem kết quả (${_farms.length} địa điểm)',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      );
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   Widget _buildSectionTitle(IconData icon, String title) {
@@ -933,7 +1014,9 @@ class _MapScreenState extends State<MapScreen> {
           color: isSelected ? const Color(0xFFD97706) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFFB45309) : const Color(0xFFCBD5E1),
+            color: isSelected
+                ? const Color(0xFFB45309)
+                : const Color(0xFFCBD5E1),
             width: isSelected ? 1.5 : 1,
           ),
           boxShadow: [
@@ -953,12 +1036,17 @@ class _MapScreenState extends State<MapScreen> {
               color: isSelected ? Colors.white : const Color(0xFFD97706),
             ),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF334155),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(width: 4),
@@ -990,7 +1078,9 @@ class _MapScreenState extends State<MapScreen> {
             color: selected ? const Color(0xFFD97706) : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? const Color(0xFFB45309) : const Color(0xFFCBD5E1),
+              color: selected
+                  ? const Color(0xFFB45309)
+                  : const Color(0xFFCBD5E1),
               width: selected ? 1.5 : 1,
             ),
             boxShadow: selected
@@ -999,7 +1089,7 @@ class _MapScreenState extends State<MapScreen> {
                       color: const Color(0xFFD97706).withValues(alpha: 0.25),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
-                    )
+                    ),
                   ]
                 : null,
           ),
@@ -1025,330 +1115,454 @@ class _MapScreenState extends State<MapScreen> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isLandowner ? 'Bản đồ vị trí vườn rẫy' : 'Tìm đất đặt ong'),
+        title: Text(
+          _isLandowner ? 'Bản đồ vị trí vườn rẫy' : 'Tìm đất đặt ong',
+        ),
       ),
       body: AsyncBody(
         loading: _loading,
         error: _error,
         hasData: _all != null,
         onRetry: _load,
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-            child: TextField(
-              controller: _search,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: 'Tìm theo tên vườn, địa chỉ, hoa, loài ong...',
-                isDense: true,
-                suffixIcon: _search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => setState(_search.clear),
-                      ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+              child: TextField(
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: 'Tìm theo tên vườn, địa chỉ, hoa, loài ong...',
+                  isDense: true,
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(_search.clear),
+                        ),
+                ),
               ),
             ),
-          ),
 
-          // --- THANH CUỘN BỘ LỌC NGANG DƯỚI THANH TÌM KIẾM ---
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                // 1. Nút mở toàn bộ bộ lọc
-                ActionChip(
-                  avatar: Icon(
-                    Icons.tune_rounded,
-                    size: 18,
-                    color: _activeFilterCount > 0 ? Colors.white : const Color(0xFFD97706),
-                  ),
-                  backgroundColor: _activeFilterCount > 0
-                      ? const Color(0xFFD97706)
-                      : const Color(0xFFFEF3C7),
-                  label: Text(
-                    _activeFilterCount > 0 ? 'Bộ lọc ($_activeFilterCount)' : 'Bộ lọc',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: _activeFilterCount > 0 ? Colors.white : const Color(0xFF92400E),
+            // --- THANH CUỘN BỘ LỌC NGANG DƯỚI THANH TÌM KIẾM ---
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  // 1. Nút mở toàn bộ bộ lọc
+                  ActionChip(
+                    avatar: Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: _activeFilterCount > 0
+                          ? Colors.white
+                          : const Color(0xFFD97706),
                     ),
+                    backgroundColor: _activeFilterCount > 0
+                        ? const Color(0xFFD97706)
+                        : const Color(0xFFFEF3C7),
+                    label: Text(
+                      _activeFilterCount > 0
+                          ? 'Bộ lọc ($_activeFilterCount)'
+                          : 'Bộ lọc',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: _activeFilterCount > 0
+                            ? Colors.white
+                            : const Color(0xFF92400E),
+                      ),
+                    ),
+                    onPressed: _openFilterDialog,
                   ),
-                  onPressed: _openFilterDialog,
-                ),
-                const SizedBox(width: 8),
+                  const SizedBox(width: 8),
 
-                // 1.5. Dropdown Địa điểm / Tỉnh thành (ĐẦY ĐỦ 63 TỈNH THÀNH)
-                _buildDropdownFilterChip<String>(
-                  icon: Icons.place_rounded,
-                  label: _provinceFilter != null ? _provinceFilter! : 'Địa điểm (63 tỉnh)',
-                  isSelected: _provinceFilter != null,
-                  items: [
-                    for (final prov in kAllProvincesOfVietnam)
-                      PopupMenuItem<String>(
-                        value: prov,
-                        child: Row(
-                          children: [
-                            Icon(
-                              prov == 'Tất cả tỉnh thành'
-                                  ? Icons.public_rounded
-                                  : Icons.location_on_rounded,
-                              size: 16,
-                              color: (_provinceFilter ?? 'Tất cả tỉnh thành') == prov
-                                  ? const Color(0xFFD97706)
-                                  : Colors.grey.shade600,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                prov,
-                                style: TextStyle(
-                                  fontWeight: (_provinceFilter ?? 'Tất cả tỉnh thành') == prov
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: (_provinceFilter ?? 'Tất cả tỉnh thành') == prov
-                                      ? const Color(0xFFD97706)
-                                      : const Color(0xFF1E293B),
-                                  fontSize: 13,
+                  // 1.5. Dropdown Địa điểm / Tỉnh thành (ĐẦY ĐỦ 63 TỈNH THÀNH)
+                  _buildDropdownFilterChip<String>(
+                    icon: Icons.place_rounded,
+                    label: _provinceFilter != null
+                        ? _provinceFilter!
+                        : 'Địa điểm (63 tỉnh)',
+                    isSelected: _provinceFilter != null,
+                    items: [
+                      for (final prov in kAllProvincesOfVietnam)
+                        PopupMenuItem<String>(
+                          value: prov,
+                          child: Row(
+                            children: [
+                              Icon(
+                                prov == 'Tất cả tỉnh thành'
+                                    ? Icons.public_rounded
+                                    : Icons.location_on_rounded,
+                                size: 16,
+                                color:
+                                    (_provinceFilter ?? 'Tất cả tỉnh thành') ==
+                                        prov
+                                    ? const Color(0xFFD97706)
+                                    : Colors.grey.shade600,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  prov,
+                                  style: TextStyle(
+                                    fontWeight:
+                                        (_provinceFilter ??
+                                                'Tất cả tỉnh thành') ==
+                                            prov
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                    color:
+                                        (_provinceFilter ??
+                                                'Tất cả tỉnh thành') ==
+                                            prov
+                                        ? const Color(0xFFD97706)
+                                        : const Color(0xFF1E293B),
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
-                            ),
-                            if ((_provinceFilter ?? 'Tất cả tỉnh thành') == prov)
-                              const Icon(Icons.check, size: 16, color: Color(0xFFD97706)),
-                          ],
+                              if ((_provinceFilter ?? 'Tất cả tỉnh thành') ==
+                                  prov)
+                                const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: Color(0xFFD97706),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
-                  onSelected: (val) {
-                    setState(() {
-                      _provinceFilter = (val == 'Tất cả tỉnh thành') ? null : val;
-                    });
-                    _autoFocusSelectedFarms();
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // 2. Dropdown Khoảng cách
-                _buildDropdownFilterChip<double?>(
-                  icon: Icons.near_me_rounded,
-                  label: _radiusKm != null ? '< ${_radiusKm!.toInt()} km' : 'Khoảng cách',
-                  isSelected: _radiusKm != null,
-                  items: const [
-                    PopupMenuItem(value: null, child: Text('Tất cả khoảng cách')),
-                    PopupMenuItem(value: 15.0, child: Text('< 15 km (Gần tôi)')),
-                    PopupMenuItem(value: 30.0, child: Text('< 30 km')),
-                    PopupMenuItem(value: 50.0, child: Text('< 50 km')),
-                    PopupMenuItem(value: 100.0, child: Text('< 100 km')),
-                  ],
-                  onSelected: (val) {
-                    setState(() => _radiusKm = val);
-                    if (val != null && _me == null) {
-                      _nearMeWithRadius(val);
-                    } else {
+                    ],
+                    onSelected: (val) {
+                      setState(() {
+                        _provinceFilter = (val == 'Tất cả tỉnh thành')
+                            ? null
+                            : val;
+                      });
                       _autoFocusSelectedFarms();
-                    }
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // 3. Dropdown Sức chứa đàn ong
-                _buildDropdownFilterChip<String?>(
-                  icon: Icons.hive_rounded,
-                  label: _capacityFilter == 'small'
-                      ? '< 30 thùng'
-                      : (_capacityFilter == 'medium'
-                          ? '30 - 80 thùng'
-                          : (_capacityFilter == 'large' ? '> 80 thùng' : 'Sức chứa đàn')),
-                  isSelected: _capacityFilter != null,
-                  items: const [
-                    PopupMenuItem(value: null, child: Text('Mọi quy mô')),
-                    PopupMenuItem(value: 'small', child: Text('Nhỏ (< 30 thùng)')),
-                    PopupMenuItem(value: 'medium', child: Text('Vừa (30 - 80 thùng)')),
-                    PopupMenuItem(value: 'large', child: Text('Lớn (> 80 thùng)')),
-                  ],
-                  onSelected: (val) {
-                    setState(() => _capacityFilter = val);
-                    _autoFocusSelectedFarms();
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // 4. Dropdown Giá thuê
-                _buildDropdownFilterChip<String?>(
-                  icon: Icons.payments_rounded,
-                  label: _priceFilter == 'under800'
-                      ? '< 800k'
-                      : (_priceFilter == '800to1500'
-                          ? '800k - 1.5tr'
-                          : (_priceFilter == 'over1500' ? '> 1.5tr' : 'Giá thuê')),
-                  isSelected: _priceFilter != null,
-                  items: const [
-                    PopupMenuItem(value: null, child: Text('Mọi mức giá')),
-                    PopupMenuItem(value: 'under800', child: Text('< 800.000 đ/tháng')),
-                    PopupMenuItem(value: '800to1500', child: Text('800k - 1.5 triệu/tháng')),
-                    PopupMenuItem(value: 'over1500', child: Text('> 1.5 triệu/tháng')),
-                  ],
-                  onSelected: (val) {
-                    setState(() => _priceFilter = val);
-                    _autoFocusSelectedFarms();
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // 5. Dropdown Loài hoa
-                _buildDropdownFilterChip<String?>(
-                  icon: Icons.local_florist_rounded,
-                  label: _flowerFilter != null ? _flowerFilter! : 'Loài hoa',
-                  isSelected: _flowerFilter != null,
-                  items: [
-                    const PopupMenuItem(value: null, child: Text('Tất cả loài hoa')),
-                    for (final f in _effectiveFlowers)
-                      PopupMenuItem(
-                        value: f,
-                        child: Row(
-                          children: [
-                            const Icon(Icons.eco_rounded, size: 16, color: Colors.green),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(f, style: const TextStyle(fontSize: 13))),
-                            if (_flowerFilter == f)
-                              const Icon(Icons.check, size: 16, color: Color(0xFFD97706)),
-                          ],
-                        ),
-                      ),
-                  ],
-                  onSelected: (val) {
-                    setState(() => _flowerFilter = val);
-                    _autoFocusSelectedFarms();
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // 6. Dropdown Khí hậu
-                _buildDropdownFilterChip<String?>(
-                  icon: Icons.wb_sunny_rounded,
-                  label: _climateFilter != null ? 'Khí hậu $_climateFilter' : 'Khí hậu',
-                  isSelected: _climateFilter != null,
-                  items: const [
-                    PopupMenuItem(value: null, child: Text('Mọi khí hậu')),
-                    PopupMenuItem(value: 'Ôn đới', child: Text('Ôn đới mát mẻ')),
-                    PopupMenuItem(value: 'Cao nguyên', child: Text('Cao nguyên ôn hòa')),
-                    PopupMenuItem(value: 'Nhiệt đới', child: Text('Nhiệt đới nắng ấm')),
-                  ],
-                  onSelected: (val) {
-                    setState(() => _climateFilter = val);
-                    _autoFocusSelectedFarms();
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // 7. Dropdown Loài ong
-                _buildDropdownFilterChip<String?>(
-                  icon: Icons.pest_control_rounded,
-                  label: _beeFilter != null ? _beeFilter! : 'Loại ong',
-                  isSelected: _beeFilter != null,
-                  items: [
-                    const PopupMenuItem(value: null, child: Text('Tất cả loại ong')),
-                    for (final b in _effectiveBees)
-                      PopupMenuItem(
-                        value: b,
-                        child: Row(
-                          children: [
-                            const Icon(Icons.pest_control_rounded, size: 16, color: Color(0xFFD97706)),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(b, style: const TextStyle(fontSize: 13))),
-                            if (_beeFilter == b)
-                              const Icon(Icons.check, size: 16, color: Color(0xFFD97706)),
-                          ],
-                        ),
-                      ),
-                  ],
-                  onSelected: (val) {
-                    setState(() => _beeFilter = val);
-                    _autoFocusSelectedFarms();
-                  },
-                ),
-
-                if (_activeFilterCount > 0) ...[
+                    },
+                  ),
                   const SizedBox(width: 8),
-                  ActionChip(
-                    avatar: const Icon(Icons.clear, size: 16, color: Colors.red),
-                    label: const Text('Xóa lọc',
-                        style: TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.bold)),
-                    onPressed: _clearAllFilters,
+
+                  // 2. Dropdown Khoảng cách
+                  _buildDropdownFilterChip<double?>(
+                    icon: Icons.near_me_rounded,
+                    label: _radiusKm != null
+                        ? '< ${_radiusKm!.toInt()} km'
+                        : 'Khoảng cách',
+                    isSelected: _radiusKm != null,
+                    items: const [
+                      PopupMenuItem(
+                        value: null,
+                        child: Text('Tất cả khoảng cách'),
+                      ),
+                      PopupMenuItem(
+                        value: 15.0,
+                        child: Text('< 15 km (Gần tôi)'),
+                      ),
+                      PopupMenuItem(value: 30.0, child: Text('< 30 km')),
+                      PopupMenuItem(value: 50.0, child: Text('< 50 km')),
+                      PopupMenuItem(value: 100.0, child: Text('< 100 km')),
+                    ],
+                    onSelected: (val) {
+                      setState(() => _radiusKm = val);
+                      if (val != null && _me == null) {
+                        _nearMeWithRadius(val);
+                      } else {
+                        _autoFocusSelectedFarms();
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 3. Dropdown Sức chứa đàn ong
+                  _buildDropdownFilterChip<String?>(
+                    icon: Icons.hive_rounded,
+                    label: _capacityFilter == 'small'
+                        ? '< 30 thùng'
+                        : (_capacityFilter == 'medium'
+                              ? '30 - 80 thùng'
+                              : (_capacityFilter == 'large'
+                                    ? '> 80 thùng'
+                                    : 'Sức chứa đàn')),
+                    isSelected: _capacityFilter != null,
+                    items: const [
+                      PopupMenuItem(value: null, child: Text('Mọi quy mô')),
+                      PopupMenuItem(
+                        value: 'small',
+                        child: Text('Nhỏ (< 30 thùng)'),
+                      ),
+                      PopupMenuItem(
+                        value: 'medium',
+                        child: Text('Vừa (30 - 80 thùng)'),
+                      ),
+                      PopupMenuItem(
+                        value: 'large',
+                        child: Text('Lớn (> 80 thùng)'),
+                      ),
+                    ],
+                    onSelected: (val) {
+                      setState(() => _capacityFilter = val);
+                      _autoFocusSelectedFarms();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 4. Dropdown Giá thuê
+                  _buildDropdownFilterChip<String?>(
+                    icon: Icons.payments_rounded,
+                    label: _priceFilter == 'under800'
+                        ? '< 800k'
+                        : (_priceFilter == '800to1500'
+                              ? '800k - 1.5tr'
+                              : (_priceFilter == 'over1500'
+                                    ? '> 1.5tr'
+                                    : 'Giá thuê')),
+                    isSelected: _priceFilter != null,
+                    items: const [
+                      PopupMenuItem(value: null, child: Text('Mọi mức giá')),
+                      PopupMenuItem(
+                        value: 'under800',
+                        child: Text('< 800.000 đ/tháng'),
+                      ),
+                      PopupMenuItem(
+                        value: '800to1500',
+                        child: Text('800k - 1.5 triệu/tháng'),
+                      ),
+                      PopupMenuItem(
+                        value: 'over1500',
+                        child: Text('> 1.5 triệu/tháng'),
+                      ),
+                    ],
+                    onSelected: (val) {
+                      setState(() => _priceFilter = val);
+                      _autoFocusSelectedFarms();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 5. Dropdown Loài hoa
+                  _buildDropdownFilterChip<String?>(
+                    icon: Icons.local_florist_rounded,
+                    label: _flowerFilter != null ? _flowerFilter! : 'Loài hoa',
+                    isSelected: _flowerFilter != null,
+                    items: [
+                      const PopupMenuItem(
+                        value: null,
+                        child: Text('Tất cả loài hoa'),
+                      ),
+                      for (final f in _effectiveFlowers)
+                        PopupMenuItem(
+                          value: f,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.eco_rounded,
+                                size: 16,
+                                color: Colors.green,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  f,
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ),
+                              if (_flowerFilter == f)
+                                const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: Color(0xFFD97706),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                    onSelected: (val) {
+                      setState(() => _flowerFilter = val);
+                      _autoFocusSelectedFarms();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 6. Dropdown Khí hậu
+                  _buildDropdownFilterChip<String?>(
+                    icon: Icons.wb_sunny_rounded,
+                    label: _climateFilter != null
+                        ? 'Khí hậu $_climateFilter'
+                        : 'Khí hậu',
+                    isSelected: _climateFilter != null,
+                    items: const [
+                      PopupMenuItem(value: null, child: Text('Mọi khí hậu')),
+                      PopupMenuItem(
+                        value: 'Ôn đới',
+                        child: Text('Ôn đới mát mẻ'),
+                      ),
+                      PopupMenuItem(
+                        value: 'Cao nguyên',
+                        child: Text('Cao nguyên ôn hòa'),
+                      ),
+                      PopupMenuItem(
+                        value: 'Nhiệt đới',
+                        child: Text('Nhiệt đới nắng ấm'),
+                      ),
+                    ],
+                    onSelected: (val) {
+                      setState(() => _climateFilter = val);
+                      _autoFocusSelectedFarms();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 7. Dropdown Loài ong
+                  _buildDropdownFilterChip<String?>(
+                    icon: Icons.pest_control_rounded,
+                    label: _beeFilter != null ? _beeFilter! : 'Loại ong',
+                    isSelected: _beeFilter != null,
+                    items: [
+                      const PopupMenuItem(
+                        value: null,
+                        child: Text('Tất cả loại ong'),
+                      ),
+                      for (final b in _effectiveBees)
+                        PopupMenuItem(
+                          value: b,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.pest_control_rounded,
+                                size: 16,
+                                color: Color(0xFFD97706),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  b,
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ),
+                              if (_beeFilter == b)
+                                const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: Color(0xFFD97706),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                    onSelected: (val) {
+                      setState(() => _beeFilter = val);
+                      _autoFocusSelectedFarms();
+                    },
+                  ),
+
+                  if (_activeFilterCount > 0) ...[
+                    const SizedBox(width: 8),
+                    ActionChip(
+                      avatar: const Icon(
+                        Icons.clear,
+                        size: 16,
+                        color: Colors.red,
+                      ),
+                      label: const Text(
+                        'Xóa lọc',
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: _clearAllFilters,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            // --- KHUNG BẢN ĐỒ FLUTTER MAP ---
+            SizedBox(
+              height: 220,
+              child: FlutterMap(
+                mapController: _map,
+                options: MapOptions(
+                  initialCenter: points.isNotEmpty
+                      ? points.first.point
+                      : kDefaultCenter,
+                  initialZoom: points.isNotEmpty ? 8 : 5.5,
+                ),
+                children: [
+                  osmTiles(),
+                  MarkerLayer(
+                    markers: [
+                      if (_me != null)
+                        Marker(
+                          point: _me!,
+                          width: 26,
+                          height: 26,
+                          child: const Icon(
+                            Icons.my_location,
+                            color: Colors.blue,
+                          ),
+                        ),
+                      ...points.map((p) {
+                        final active =
+                            int.tryParse('${p.farm['maDiaDiem']}') == _selected;
+                        final isMyFarm =
+                            p.farm['isMyLand'] == true ||
+                            (int.tryParse('${p.farm['maChuDat']}') ?? 0) ==
+                                    _myId &&
+                                _myId > 0;
+                        return Marker(
+                          point: p.point,
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.topCenter,
+                          child: GestureDetector(
+                            onTap: () => _focus(p.farm),
+                            child: Icon(
+                              Icons.location_on,
+                              color: active
+                                  ? Colors.red
+                                  : (isMyFarm
+                                        ? const Color(0xFFEA580C)
+                                        : const Color(0xFF1E7B5F)),
+                              size: active ? 44 : 38,
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ],
-              ],
-            ),
-          ),
-
-          // --- KHUNG BẢN ĐỒ FLUTTER MAP ---
-          SizedBox(
-            height: 220,
-            child: FlutterMap(
-              mapController: _map,
-              options: MapOptions(
-                initialCenter: points.isNotEmpty ? points.first.point : kDefaultCenter,
-                initialZoom: points.isNotEmpty ? 8 : 5.5,
               ),
-              children: [
-                osmTiles(),
-                MarkerLayer(markers: [
-                  if (_me != null)
-                    Marker(
-                      point: _me!,
-                      width: 26,
-                      height: 26,
-                      child: const Icon(Icons.my_location, color: Colors.blue),
-                    ),
-                  ...points.map((p) {
-                    final active = int.tryParse('${p.farm['maDiaDiem']}') == _selected;
-                    final isMyFarm = p.farm['isMyLand'] == true ||
-                        (int.tryParse('${p.farm['maChuDat']}') ?? 0) == _myId && _myId > 0;
-                    return Marker(
-                      point: p.point,
-                      width: 44,
-                      height: 44,
-                      alignment: Alignment.topCenter,
-                      child: GestureDetector(
-                        onTap: () => _focus(p.farm),
-                        child: Icon(
-                          Icons.location_on,
-                          color: active
-                              ? Colors.red
-                              : (isMyFarm ? const Color(0xFFEA580C) : const Color(0xFF1E7B5F)),
-                          size: active ? 44 : 38,
-                        ),
-                      ),
-                    );
-                  }),
-                ]),
-              ],
             ),
-          ),
 
-          // --- DANH SÁCH CÁC KHU ĐẤT ĐÃ LỌC ---
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: farms.isEmpty
-                  ? ListView(
-                      children: const [
-                        EmptyState(
-                          icon: Icons.search_off_rounded,
-                          message: 'Không tìm thấy địa điểm phù hợp với bộ lọc.',
-                        )
-                      ],
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: farms.length,
-                      itemBuilder: (_, index) => _farmCard(farms[index]),
-                    ),
+            // --- DANH SÁCH CÁC KHU ĐẤT ĐÃ LỌC ---
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _load,
+                child: farms.isEmpty
+                    ? ListView(
+                        children: const [
+                          EmptyState(
+                            icon: Icons.search_off_rounded,
+                            message:
+                                'Không tìm thấy địa điểm phù hợp với bộ lọc.',
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: farms.length,
+                        itemBuilder: (_, index) => _farmCard(farms[index]),
+                      ),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -1383,7 +1597,8 @@ class _MapScreenState extends State<MapScreen> {
     final distance = _distance(farm);
     final myStatus = farm['trangThaiYeuCauCuaToi'];
     final active = int.tryParse('${farm['maDiaDiem']}') == _selected;
-    final isMine = farm['isMyLand'] == true ||
+    final isMine =
+        farm['isMyLand'] == true ||
         (int.tryParse('${farm['maChuDat']}') ?? 0) == _myId && _myId > 0;
     final flower = farm['loaiHoa']?.toString();
     final bee = farm['loaiOngPhuHop']?.toString();
@@ -1393,7 +1608,8 @@ class _MapScreenState extends State<MapScreen> {
     final maxCap = int.tryParse('${farm['sucChuaToiDa']}') ?? 0;
     final rented = int.tryParse('${farm['soDanDaThue']}') ?? 0;
     final remaining = farm['sucChuaConLai'] != null
-        ? int.tryParse('${farm['sucChuaConLai']}') ?? (maxCap - rented).clamp(0, 999999)
+        ? int.tryParse('${farm['sucChuaConLai']}') ??
+              (maxCap - rented).clamp(0, 999999)
         : (maxCap - rented).clamp(0, 999999);
     final isFull = (remaining <= 0 && maxCap > 0);
 
@@ -1413,270 +1629,385 @@ class _MapScreenState extends State<MapScreen> {
         onTap: () => _focus(farm),
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text(
-                  show(farm['tenDiaDiem']),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-              ),
-              if (distance != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.near_me_rounded, size: 12, color: Color(0xFF2563EB)),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${distance.toStringAsFixed(1)} km',
-                        style: const TextStyle(
-                          color: Color(0xFF2563EB),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ]),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(Icons.location_on_outlined, size: 14, color: Colors.black45),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    show(farm['diaChiChiTiet']),
-                    style: const TextStyle(color: Colors.black54, fontSize: 13),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              children: [
-                InkWell(
-                  onTap: isMine ? null : () => _chatWithLandowner(farm),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: isMine ? const Color(0xFFFFF7ED) : const Color(0xFFF0F9FF),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isMine ? const Color(0xFFFDBA74) : const Color(0xFFBAE6FD),
-                        width: 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      show(farm['tenDiaDiem']),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isMine ? Icons.person_rounded : Icons.chat_bubble_outline_rounded,
-                          size: 13,
-                          color: isMine ? const Color(0xFFEA580C) : const Color(0xFF0284C7),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          isMine ? 'Chủ sở hữu: Tôi' : 'Chủ đất: ${show(farm['tenChuDat'])}',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: isMine ? const Color(0xFFEA580C) : const Color(0xFF0369A1),
-                          ),
-                        ),
-                        if (!isMine) ...[
-                          const SizedBox(width: 4),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 9, color: Color(0xFF0284C7)),
-                        ],
-                      ],
-                    ),
                   ),
-                ),
-                if (!isMine && farm['uyTinChuDat'] != null)
-                  UserReputationBadge(
-                    isNew: farm['laNguoiMoiChuDat'],
-                    rating: farm['uyTinChuDat'],
-                    reviewCount: farm['tongDanhGiaChuDat'],
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // THẺ THÔNG TIN ĐẶC TRƯNG: HOA, KHÍ HẬU, LOÀI ONG, GIÁ THUÊ & SỨC CHỨA
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (flower != null && flower.isNotEmpty)
-                  _buildTag(Icons.local_florist_rounded, flower, const Color(0xFFEC4899),
-                      const Color(0xFFFDF2F8)),
-                if (climate != null && climate.isNotEmpty)
-                  _buildTag(Icons.wb_sunny_rounded, climate, const Color(0xFFD97706),
-                      const Color(0xFFFFFBEB)),
-                if (bee != null && bee.isNotEmpty)
-                  _buildTag(Icons.pest_control_rounded, bee, const Color(0xFF0D9488),
-                      const Color(0xFFF0FDFA)),
-                if (price != null && num.tryParse('$price') != null && num.parse('$price') > 0)
-                  _buildTag(
-                    Icons.payments_rounded,
-                    '${formatNumber(price)} đ/tháng',
-                    const Color(0xFF16A34A),
-                    const Color(0xFFF0FDF4),
-                  )
-                else
-                  _buildTag(Icons.handshake_outlined, 'Giá thỏa thuận', const Color(0xFF64748B),
-                      const Color(0xFFF8FAFC)),
-                _buildTag(
-                  Icons.inventory_2_outlined,
-                  'Sức chứa $maxCap đàn${farm['dienTich'] != null ? ' (${formatNumber(farm['dienTich'])} ha)' : ''}',
-                  const Color(0xFF3B82F6),
-                  const Color(0xFFEFF6FF),
-                ),
-                // HIỂN THỊ CHỖ TRỐNG CÒN LẠI HOẶC ĐÃ HẾT CHỖ
-                if (isFull)
-                  _buildTag(
-                    Icons.block_rounded,
-                    'Đã hết chỗ ($rented/$maxCap đàn)',
-                    Colors.red.shade700,
-                    const Color(0xFFFEF2F2),
-                  )
-                else if (rented > 0)
-                  _buildTag(
-                    Icons.check_circle_outline_rounded,
-                    'Còn trống $remaining/$maxCap đàn (Thuê tiếp)',
-                    const Color(0xFF16A34A),
-                    const Color(0xFFF0FDF4),
-                  )
-                else
-                  _buildTag(
-                    Icons.meeting_room_outlined,
-                    'Trống 100% (còn $maxCap đàn)',
-                    const Color(0xFFD97706),
-                    const Color(0xFFFEF3C7),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            _isLandowner
-                ? Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  if (distance != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: isMine ? const Color(0xFFFFEDD5) : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(12),
-                        border: isMine ? Border.all(color: const Color(0xFFF97316)) : null,
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFBFDBFE)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            isMine ? Icons.verified_user_rounded : Icons.place_rounded,
-                            size: 14,
-                            color: isMine ? const Color(0xFFEA580C) : const Color(0xFF64748B),
+                          const Icon(
+                            Icons.near_me_rounded,
+                            size: 12,
+                            color: Color(0xFF2563EB),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 3),
                           Text(
-                            isMine
-                                ? (farm['trangThaiKiemDuyet'] == 'ChoDiemDuyet'
-                                    ? 'Đất của tôi (Chờ duyệt)'
-                                    : 'Đất của tôi (Đã duyệt)')
-                                : 'Vườn nhà khác',
-                            style: TextStyle(
-                              color: isMine ? const Color(0xFFEA580C) : const Color(0xFF64748B),
-                              fontWeight: FontWeight.w700,
+                            '${distance.toStringAsFixed(1)} km',
+                            style: const TextStyle(
+                              color: Color(0xFF2563EB),
+                              fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
                           ),
                         ],
                       ),
                     ),
-                  )
-                : Row(
-                    children: [
-                      // Nút Nhắn tin hỏi chủ đất
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF0284C7),
-                          side: const BorderSide(color: Color(0xFF38BDF8), width: 1.2),
-                          backgroundColor: const Color(0xFFF0F9FF),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        onPressed: () => _chatWithLandowner(farm),
-                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                        label: const Text(
-                          'Nhắn tin',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Nút Gửi yêu cầu thuê / Trạng thái
-                      Expanded(
-                        child: myStatus != null
-                            ? Align(
-                                alignment: Alignment.centerRight,
-                                child: StatusChip(myStatus),
-                              )
-                            : (isFull
-                                ? FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: Colors.grey.shade400,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                                      minimumSize: Size.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    onPressed: null,
-                                    icon: const Icon(Icons.block_rounded, size: 16),
-                                    label: const Text(
-                                      'Đã hết chỗ',
-                                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  )
-                                : FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFFD97706),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-                                      minimumSize: Size.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    onPressed: () => _request(farm),
-                                    icon: const Icon(Icons.send_rounded, size: 16),
-                                    label: Text(
-                                      'Gửi yêu cầu thuê (còn ${remaining} chỗ)',
-                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                    ),
-                                  )),
-                      ),
-                    ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 14,
+                    color: Colors.black45,
                   ),
-          ]),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      show(farm['diaChiChiTiet']),
+                      style: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 13,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                children: [
+                  InkWell(
+                    onTap: isMine ? null : () => _chatWithLandowner(farm),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isMine
+                            ? const Color(0xFFFFF7ED)
+                            : const Color(0xFFF0F9FF),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isMine
+                              ? const Color(0xFFFDBA74)
+                              : const Color(0xFFBAE6FD),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isMine
+                                ? Icons.person_rounded
+                                : Icons.chat_bubble_outline_rounded,
+                            size: 13,
+                            color: isMine
+                                ? const Color(0xFFEA580C)
+                                : const Color(0xFF0284C7),
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              isMine
+                                  ? 'Chủ sở hữu: Tôi'
+                                  : 'Chủ đất: ${show(farm['tenChuDat'])}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: isMine
+                                    ? const Color(0xFFEA580C)
+                                    : const Color(0xFF0369A1),
+                              ),
+                            ),
+                          ),
+                          if (!isMine) ...[
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 9,
+                              color: Color(0xFF0284C7),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (!isMine && farm['uyTinChuDat'] != null)
+                    UserReputationBadge(
+                      isNew: farm['laNguoiMoiChuDat'],
+                      rating: farm['uyTinChuDat'],
+                      reviewCount: farm['tongDanhGiaChuDat'],
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // THẺ THÔNG TIN ĐẶC TRƯNG: HOA, KHÍ HẬU, LOÀI ONG, GIÁ THUÊ & SỨC CHỨA
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (flower != null && flower.isNotEmpty)
+                    _buildTag(
+                      Icons.local_florist_rounded,
+                      flower,
+                      const Color(0xFFEC4899),
+                      const Color(0xFFFDF2F8),
+                    ),
+                  if (climate != null && climate.isNotEmpty)
+                    _buildTag(
+                      Icons.wb_sunny_rounded,
+                      climate,
+                      const Color(0xFFD97706),
+                      const Color(0xFFFFFBEB),
+                    ),
+                  if (bee != null && bee.isNotEmpty)
+                    _buildTag(
+                      Icons.pest_control_rounded,
+                      bee,
+                      const Color(0xFF0D9488),
+                      const Color(0xFFF0FDFA),
+                    ),
+                  if (price != null &&
+                      num.tryParse('$price') != null &&
+                      num.parse('$price') > 0)
+                    _buildTag(
+                      Icons.payments_rounded,
+                      '${formatNumber(price)} đ/tháng',
+                      const Color(0xFF16A34A),
+                      const Color(0xFFF0FDF4),
+                    )
+                  else
+                    _buildTag(
+                      Icons.handshake_outlined,
+                      'Giá thỏa thuận',
+                      const Color(0xFF64748B),
+                      const Color(0xFFF8FAFC),
+                    ),
+                  _buildTag(
+                    Icons.inventory_2_outlined,
+                    'Sức chứa $maxCap đàn${farm['dienTich'] != null ? ' (${formatNumber(farm['dienTich'])} ha)' : ''}',
+                    const Color(0xFF3B82F6),
+                    const Color(0xFFEFF6FF),
+                  ),
+                  // HIỂN THỊ CHỖ TRỐNG CÒN LẠI HOẶC ĐÃ HẾT CHỖ
+                  if (isFull)
+                    _buildTag(
+                      Icons.block_rounded,
+                      'Đã hết chỗ ($rented/$maxCap đàn)',
+                      Colors.red.shade700,
+                      const Color(0xFFFEF2F2),
+                    )
+                  else if (rented > 0)
+                    _buildTag(
+                      Icons.check_circle_outline_rounded,
+                      'Còn trống $remaining/$maxCap đàn (Thuê tiếp)',
+                      const Color(0xFF16A34A),
+                      const Color(0xFFF0FDF4),
+                    )
+                  else
+                    _buildTag(
+                      Icons.meeting_room_outlined,
+                      'Trống 100% (còn $maxCap đàn)',
+                      const Color(0xFFD97706),
+                      const Color(0xFFFEF3C7),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              _isLandowner
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isMine
+                              ? const Color(0xFFFFEDD5)
+                              : const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(12),
+                          border: isMine
+                              ? Border.all(color: const Color(0xFFF97316))
+                              : null,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isMine
+                                  ? Icons.verified_user_rounded
+                                  : Icons.place_rounded,
+                              size: 14,
+                              color: isMine
+                                  ? const Color(0xFFEA580C)
+                                  : const Color(0xFF64748B),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              isMine
+                                  ? (farm['trangThaiKiemDuyet'] ==
+                                            'ChoDiemDuyet'
+                                        ? 'Đất của tôi (Chờ duyệt)'
+                                        : 'Đất của tôi (Đã duyệt)')
+                                  : 'Vườn nhà khác',
+                              style: TextStyle(
+                                color: isMine
+                                    ? const Color(0xFFEA580C)
+                                    : const Color(0xFF64748B),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : Row(
+                      children: [
+                        // Nút Nhắn tin hỏi chủ đất
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF0284C7),
+                            side: const BorderSide(
+                              color: Color(0xFF38BDF8),
+                              width: 1.2,
+                            ),
+                            backgroundColor: const Color(0xFFF0F9FF),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 11,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () => _chatWithLandowner(farm),
+                          icon: const Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            size: 16,
+                          ),
+                          label: const Text(
+                            'Nhắn tin',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        // Nút Gửi yêu cầu thuê / Trạng thái
+                        Expanded(
+                          child: myStatus != null
+                              ? Align(
+                                  alignment: Alignment.centerRight,
+                                  child: StatusChip(myStatus),
+                                )
+                              : (isFull
+                                    ? FilledButton.icon(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: Colors.grey.shade400,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 11,
+                                          ),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        onPressed: null,
+                                        icon: const Icon(
+                                          Icons.block_rounded,
+                                          size: 16,
+                                        ),
+                                        label: const Text(
+                                          'Đã hết chỗ',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    : FilledButton.icon(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFFD97706,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 11,
+                                          ),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        onPressed: () => _request(farm),
+                                        icon: const Icon(
+                                          Icons.send_rounded,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          'Gửi yêu cầu thuê (còn ${remaining} chỗ)',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 12.5,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 1,
+                                        ),
+                                      )),
+                        ),
+                      ],
+                    ),
+            ],
+          ),
         ),
       ),
     );

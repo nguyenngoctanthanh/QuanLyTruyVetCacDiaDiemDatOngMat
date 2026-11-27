@@ -82,7 +82,10 @@ class OngMatApp extends StatelessWidget {
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 15,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -261,7 +264,10 @@ class _AuthScaffold extends StatelessWidget {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Column(
@@ -272,7 +278,11 @@ class _AuthScaffold extends StatelessWidget {
                         height: 84,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFBBF24), Color(0xFFF59E0B), Color(0xFFD97706)],
+                            colors: [
+                              Color(0xFFFBBF24),
+                              Color(0xFFF59E0B),
+                              Color(0xFFD97706),
+                            ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -509,7 +519,11 @@ class LoginScreenState extends State<LoginScreen> {
               height: 52,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFBBF24), Color(0xFFF59E0B), Color(0xFFD97706)],
+                  colors: [
+                    Color(0xFFFBBF24),
+                    Color(0xFFF59E0B),
+                    Color(0xFFD97706),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -603,7 +617,9 @@ class LoginScreenState extends State<LoginScreen> {
             _GoogleSignInButton(
               label: 'Đăng nhập nhanh bằng Google',
               isLoading: _isGoogleLoading,
-              onPressed: (_isLoading || _isGoogleLoading) ? null : _loginWithGoogle,
+              onPressed: (_isLoading || _isGoogleLoading)
+                  ? null
+                  : _loginWithGoogle,
             ),
             const Divider(height: 28),
             Container(
@@ -619,23 +635,32 @@ class LoginScreenState extends State<LoginScreen> {
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const TraceLookupScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const TraceLookupScreen(),
+                    ),
                   ),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 13, horizontal: 14),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF16A34A), size: 20),
+                        Icon(
+                          Icons.qr_code_scanner_rounded,
+                          color: Color(0xFF16A34A),
+                          size: 20,
+                        ),
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
                             'Khách hàng: Tra cứu nguồn gốc mật ong',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               color: Color(0xFF16A34A),
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
+                              height: 1.2,
                             ),
                           ),
                         ),
@@ -686,13 +711,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     // 1. Kiểm tra tính hợp lệ của Gmail
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      showSnack(context, 'Tài khoản Gmail không tồn tại hoặc không đúng định dạng', error: true);
+      showSnack(
+        context,
+        'Tài khoản Gmail không tồn tại hoặc không đúng định dạng',
+        error: true,
+      );
       return;
     }
     if (email.endsWith('@gmail.com')) {
       final namePart = email.split('@')[0];
-      if (namePart.length < 6 || namePart.length > 30 || !RegExp(r'^[a-z0-9.]+$').hasMatch(namePart) || namePart.startsWith('.') || namePart.endsWith('.') || namePart.contains('..')) {
-        showSnack(context, 'Tài khoản Gmail không tồn tại hoặc không đúng định dạng', error: true);
+      if (namePart.length < 6 ||
+          namePart.length > 30 ||
+          !RegExp(r'^[a-z0-9.]+$').hasMatch(namePart) ||
+          namePart.startsWith('.') ||
+          namePart.endsWith('.') ||
+          namePart.contains('..')) {
+        showSnack(
+          context,
+          'Tài khoản Gmail không tồn tại hoặc không đúng định dạng',
+          error: true,
+        );
         return;
       }
     }
@@ -713,7 +751,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (mounted) {
           showSnack(
             context,
-            sendRes['message'] ?? 'Tài khoản Gmail không tồn tại hoặc không gửi được mã xác thực.',
+            sendRes['message'] ??
+                'Tài khoản Gmail không tồn tại hoặc không gửi được mã xác thực.',
             error: true,
           );
         }
@@ -924,7 +963,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               height: 52,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFBBF24), Color(0xFFF59E0B), Color(0xFFD97706)],
+                  colors: [
+                    Color(0xFFFBBF24),
+                    Color(0xFFF59E0B),
+                    Color(0xFFD97706),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -1017,7 +1060,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             _GoogleSignInButton(
               label: 'Đăng ký nhanh bằng Google',
               isLoading: _isGoogleLoading,
-              onPressed: (_loading || _isGoogleLoading) ? null : _registerWithGoogle,
+              onPressed: (_loading || _isGoogleLoading)
+                  ? null
+                  : _registerWithGoogle,
             ),
           ],
         ),
@@ -1151,4 +1196,3 @@ void _showGoogleSetupGuide(BuildContext context) {
     ),
   );
 }
-

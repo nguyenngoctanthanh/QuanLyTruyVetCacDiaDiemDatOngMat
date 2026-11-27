@@ -14,6 +14,72 @@
     </style>
 </head>
 <body>
+<% if (typeof trace !== 'undefined' && trace) { %>
+    <!-- Trang truy xuất một lô mật (đích của mã QR) -->
+    <style>
+        body { background: #fbf6ea; }
+        .trace-wrap { max-width: 680px; margin: 20px auto; padding: 0 12px; }
+        .trace-head { background: linear-gradient(135deg, #fde68a, #fbbf24); border-radius: 16px; padding: 18px 20px; }
+        .trace-card { background: #fff; border-radius: 16px; padding: 16px; margin-top: 16px; }
+        .trace-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1ede4; }
+        .trace-row:last-child { border-bottom: 0; }
+        .trace-row span { color: #6b7280; } .trace-row b { text-align: right; }
+        .timeline { border-left: 3px solid #fcd34d; margin-left: 6px; padding-left: 18px; }
+        .timeline .tl-item { position: relative; margin-bottom: 14px; }
+        .timeline .tl-item::before { content: ''; position: absolute; left: -25px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: #f59e0b; }
+    </style>
+    <div class="trace-wrap">
+        <div class="trace-head">
+            <h4 class="fw-bold mb-1">Mật ong truy xuất nguồn gốc</h4>
+            <div class="text-secondary">Mã lô #<%= trace.id %> · <%= trace.sanPham || 'Mật ong' %></div>
+        </div>
+        <div class="trace-card">
+            <h6 class="fw-bold mb-2">Thông tin sản phẩm</h6>
+            <% [
+                ['Sản phẩm', trace.sanPham],
+                ['Sản lượng lô', trace.sanLuongDuKien != null ? trace.sanLuongDuKien + ' kg' : null],
+                ['Loại ong', trace.loaiOng],
+                ['Đàn ong', trace.tenDanOng ? trace.tenDanOng + (trace.soThung ? ' (' + trace.soThung + ' thùng)' : '') : null],
+                ['Nguồn hoa', trace.cayTruoc],
+                ['Nơi khai thác', trace.tenVuon || trace.tenDiaDiem],
+                ['Địa chỉ', trace.diaChiChiTiet],
+                ['Người nuôi ong', trace.nguoiNuoiOng],
+                ['Chủ đất', trace.chuDat],
+                ['Thời điểm ghi nhận', trace.thoiGian],
+                ['Trạng thái', trace.trangThai]
+            ].forEach(([k, v]) => { %>
+                <div class="trace-row"><span><%= k %></span><b><%= v || '—' %></b></div>
+            <% }) %>
+        </div>
+        <% if (trace.viDo != null && trace.kinhDo != null) { %>
+        <div class="trace-card">
+            <a class="btn w-100 fw-bold text-white" style="background:#1f7a5c;border-radius:12px;padding:10px;" target="_blank" rel="noopener"
+               href="https://www.openstreetmap.org/?mlat=<%= trace.viDo %>&mlon=<%= trace.kinhDo %>#map=15/<%= trace.viDo %>/<%= trace.kinhDo %>">
+                <i class="fas fa-map-location-dot me-1"></i> Xem vị trí khai thác trên bản đồ
+            </a>
+        </div>
+        <% } %>
+        <div class="trace-card">
+            <h6 class="fw-bold mb-3">Hành trình đàn ong</h6>
+            <% if (trace.hanhTrinh && trace.hanhTrinh.length) { %>
+                <div class="timeline">
+                    <% trace.hanhTrinh.forEach(h => { %>
+                        <div class="tl-item">
+                            <div class="small text-secondary"><%= h.thoiGian %></div>
+                            <div class="fw-bold"><%= h.loai %></div>
+                            <div><%= h.noiDung %></div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="text-secondary small">Chưa có dữ liệu hành trình cho lô mật này.</div>
+            <% } %>
+        </div>
+        <div class="text-center mt-3"><a href="/tra-cuu" class="text-secondary">Tra cứu sản phẩm khác</a></div>
+    </div>
+</body>
+</html>
+<% } else { %>
 
     <!-- Ảnh bìa vườn -->
     <img src="<%= (diaDiem.hinhAnh && diaDiem.hinhAnh.trim()) ? diaDiem.hinhAnh : '/images/default-garden.svg' %>" alt="Vườn" class="header-img" onerror="this.onerror=null; this.src='/images/default-garden.svg';">
@@ -50,3 +116,4 @@
 
 </body>
 </html>
+<% } %>

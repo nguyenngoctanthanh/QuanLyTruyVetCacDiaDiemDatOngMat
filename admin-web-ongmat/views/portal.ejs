@@ -1274,6 +1274,12 @@
         ]
       },
       {
+        header: 'Tiện Ích Nâng Cao',
+        items: [
+          { key: 'advanced', icon: 'fa-cubes', label: 'Tích hợp & báo cáo' }
+        ]
+      },
+      {
         header: 'Kết Nối & Tương Tác',
         items: [
           { key: 'chat', icon: 'fa-comments', label: 'Tin nhắn trao đổi', badgeKey: 'unreadChat' },
@@ -1309,6 +1315,12 @@
         items: [
           { key: 'contracts', icon: 'fa-handshake-simple', label: 'Hợp đồng thuê', badgeKey: 'contractsToSign' },
           { key: 'production', icon: 'fa-qrcode', label: 'Thu hoạch & Tem QR' }
+        ]
+      },
+      {
+        header: 'Tiện Ích Nâng Cao',
+        items: [
+          { key: 'advanced', icon: 'fa-cubes', label: 'Tích hợp & báo cáo' }
         ]
       },
       {
@@ -1902,6 +1914,98 @@
         </div>
       `
     );
+
+    // ================= ADVANCED FEATURES VIEW =================
+    async function runAdvancedFeature(action) {
+      const configs = {
+        payments: { url: '/api/advanced/payments/vnpay', method: 'POST', body: { amount: 1500000, orderId: 'HD-ADV-001', description: 'Đặt cọc hợp đồng' } },
+        reputation: { url: '/api/advanced/reputation/' + CURRENT_USER.id + '?completedContracts=7&disputeCount=1&reviewScore=4.5', method: 'GET' },
+        complaints: { url: '/api/advanced/complaints', method: 'POST', body: { userId: CURRENT_USER.id, title: 'Khiếu nại về chất lượng hợp đồng', evidence: 'Ảnh cắt cỏ, tin nhắn trao đổi, hợp đồng số HD-ADV-001' } },
+        flowers: { url: '/api/advanced/flower-recommendations?beeSpecies=' + encodeURIComponent('Ong nội') + '&flower=' + encodeURIComponent('Hoa nhãn') + '&month=' + (new Date().getMonth() + 1), method: 'GET' },
+        reports: { url: '/api/advanced/reports/production?month=2026-11&totalYield=3200&contractCount=5&region=Đồng%20Tháp', method: 'GET' },
+        analytics: { url: '/api/advanced/analytics/yield?data=' + encodeURIComponent(JSON.stringify([{ region: 'Đồng Tháp', yield: 1200 }, { region: 'Tiền Giang', yield: 950 }, { region: 'Đồng Tháp', yield: 1450 }])), method: 'GET' },
+        iot: { url: '/api/advanced/iot/alerts', method: 'POST', body: { hiveId: 'ONG-01', temperature: 34, humidity: 72, weightKg: 46, rainfallMm: 140 } },
+        notifications: { url: '/api/advanced/notifications/multichannel', method: 'POST', body: { recipient: CURRENT_USER.email || CURRENT_USER.soDienThoai || 'demo@ongmat.vn', channel: 'sms,email,push', template: 'Thông báo thời gian đồng bộ hợp đồng mới' } }
+      };
+
+      const cfg = configs[action];
+      if (!cfg) return toast('Chức năng đang được phát triển', true);
+
+      try {
+        const options = { method: cfg.method || 'GET' };
+        if (cfg.method !== 'GET') {
+          options.headers = { 'Content-Type': 'application/json' };
+          options.body = JSON.stringify(cfg.body || {});
+        }
+
+        const res = await fetch(cfg.url, options);
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'Không thể thực hiện yêu cầu.');
+
+        const msgMap = {
+          payments: 'Đã tạo mẫu thanh toán điện tử cho VNPay để thực hiện đặt cọc hợp đồng.',
+          reputation: 'Điểm uy tín đối tác đã được cập nhật dựa trên lịch sử hợp đồng và đánh giá.',
+          complaints: 'Phiếu khiếu nại đã được ghi lại kèm bằng chứng và dữ liệu đối tác.',
+          flowers: 'Hệ thống đã gợi ý địa điểm theo mùa hoa, giống ong và thời điểm nở hoa.',
+          reports: 'Báo cáo sản lượng và Excel/PDF đã được chuẩn bị sẵn để xuất.',
+          analytics: 'Phân tích sản lượng theo vùng và mùa vụ đã được tạo thành bản tóm tắt.',
+          iot: 'Cảnh báo IoT về nhiệt độ, độ ẩm và mưa đã được phát sinh từ dữ liệu thùng ong.',
+          notifications: 'Thông báo đa kênh đã được lên lịch gửi qua SMS, email và push notification.'
+        };
+
+        toast(msgMap[action] || 'Đã thực hiện thành công.', false);
+        if (action === 'payments') {
+          console.log('Advanced payment sample', json.data);
+        }
+      } catch (err) {
+        toast(err.message || 'Không thể kết nối tính năng nâng cao.', true);
+      }
+    }
+
+    function advancedView() {
+      const features = [
+        { key: 'payments', icon: 'fa-credit-card', title: 'Thanh toán điện tử', label: 'VNPay / MoMo', desc: 'Thu tiền thuê đất, đặt cọc và thanh lý hợp đồng ngay trong ứng dụng.', accent: 'primary' },
+        { key: 'reputation', icon: 'fa-star', title: 'Uy tín & tranh chấp', label: 'Điểm uy tín', desc: 'Xếp hạng đối tác, lưu lại khiếu nại và bằng chứng từ hợp đồng/danh giá.', accent: 'warning' },
+        { key: 'flowers', icon: 'fa-leaf', title: 'Gợi ý theo mùa hoa', label: 'Địa điểm phù hợp', desc: 'Tìm vườn có hoa nở theo giống ong, loài hoa và tháng trong năm.', accent: 'success' },
+        { key: 'reports', icon: 'fa-file-excel', title: 'Báo cáo & xuất file', label: 'Excel / PDF', desc: 'Xuất báo cáo sản lượng, hợp đồng và lợi nhuận cho quản lý.', accent: 'info' },
+        { key: 'iot', icon: 'fa-microchip', title: 'IoT giám sát thùng ong', label: 'Cảnh báo sớm', desc: 'Tiện ích cảnh báo nhiệt độ, độ ẩm, mưa và trọng lượng thùng ong.', accent: 'danger' },
+        { key: 'notifications', icon: 'fa-bell', title: 'Thông báo đa kênh', label: 'SMS / Push / Email', desc: 'Gửi OTP, nhắc lịch, thông báo đẩy và cảnh báo quan trọng.', accent: 'secondary' }
+      ];
+
+      return `
+        <div class="row g-3">
+          ${features.map((f) => `
+            <div class="col-md-6 col-xl-4">
+              <div class="card-modern h-100 p-3 border">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="stat-icon-box ${f.accent}" style="width:52px;height:52px;border-radius:18px;">
+                    <i class="fas ${f.icon}"></i>
+                  </div>
+                  <span class="badge text-bg-light border px-2 py-1 small">${esc(f.label)}</span>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">${esc(f.title)}</h5>
+                <div class="small text-secondary mb-3">${esc(f.desc)}</div>
+                <button class="btn btn-warning fw-bold rounded-pill px-3 shadow-sm" onclick="runAdvancedFeature('${f.key}')" style="background:var(--honey-gradient);border:none;color:#fff;">
+                  <i class="fas fa-play me-1"></i> Chạy demo
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card-modern mt-4 p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold text-dark mb-0"><i class="fas fa-rocket text-warning me-2"></i> Mục tiêu triển khai thực tế</h5>
+            <span class="badge text-bg-success-subtle text-success border border-success-subtle px-2 py-1">Sẵn sàng tích hợp</span>
+          </div>
+          <div class="row g-3 small text-secondary">
+            <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> Kết nối cổng thanh toán VNPay / MoMo với tham số thực tế.</div>
+            <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> Đặt cấu hình SMS SpeedSMS và push notification theo ví trí.</div>
+            <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> Tạo báo cáo Excel/PDF từ dữ liệu sản lượng & hợp đồng.</div>
+            <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> Đoạn chuẩn bị IoT và phân tích mùa hoa có thể tích hợp tiếp theo.</div>
+          </div>
+        </div>
+      `;
+    }
 
     // ================= PROFILE & REPUTATION VIEW =================
     function profileView() {
@@ -2587,6 +2691,9 @@
               <button class="quick-cta-btn light" onclick="setTab('chat')">
                 <i class="fas fa-comments fs-5"></i> Nhắn tin cho người nuôi ong
               </button>
+              <button class="quick-cta-btn light" onclick="setTab('advanced')">
+                <i class="fas fa-cubes fs-5"></i> Tiện ích nâng cao
+              </button>
             </div>
           </div>
 
@@ -2786,6 +2893,7 @@
       contracts: contractsView,
       chat: chatView,
       notifications: notificationsView,
+      advanced: advancedView,
       profile: profileView
     };
 
@@ -2921,6 +3029,9 @@
               </button>
               <button class="quick-cta-btn light" onclick="setTab('care')">
                 <i class="fas fa-calendar-check fs-5"></i> Việc cần chăm sóc (${s.careDueSoon || 0})
+              </button>
+              <button class="quick-cta-btn light" onclick="setTab('advanced')">
+                <i class="fas fa-cubes fs-5"></i> Tiện ích nâng cao
               </button>
             </div>
           </div>
@@ -3241,6 +3352,7 @@
       contracts: contractsView,
       chat: chatView,
       notifications: notificationsView,
+      advanced: advancedView,
       profile: profileView
     };
 

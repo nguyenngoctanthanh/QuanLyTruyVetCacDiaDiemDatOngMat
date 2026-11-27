@@ -2,6 +2,7 @@ const { sql, poolPromise } = require('../config/db');
 const beekeeping = require('../config/beekeepingRepository');
 const { AppError, asyncHandler, positiveNumber } = require('../utils/http');
 const { comparePassword, hashPassword } = require('../utils/authHelpers');
+const { sendEmailOtp } = require('../services/mailService');
 
 // 1. Hồ sơ người dùng (GET)
 exports.profile = asyncHandler(async (req, res) => {
@@ -215,17 +216,42 @@ exports.requestContractOtp = asyncHandler(async (req, res) => {
     if (contract.maNguoiNuoiOng !== req.user.id) {
         throw new AppError(403, 'Chỉ người nuôi ong trong hợp đồng mới có quyền ký.');
     }
+
+    const pool = await poolPromise;
+    const userResult = await pool.request()
+        .input('maNguoiDung', sql.Int, req.user.id)
+        .query('SELECT email, soDienThoai FROM dbo.nguoiDung WHERE maNguoiDung = @maNguoiDung');
+    const account = userResult.recordset[0] || {};
+    const email = String(account.email || '').trim();
+    if (!email) {
+        throw new AppError(400, 'Tài khoản chưa có email. Vui lòng cập nhật email trước khi ký hợp đồng.');
+    }
+
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    otpStore.set(`${req.user.id}:${contractId}`, { otp, expires: Date.now() + 5 * 60 * 1000 });
-    
+    const key = `${req.user.id}:${contractId}`;
+    otpStore.set(key, { otp, expires: Date.now() + 5 * 60 * 1000 });
+
+    try {
+        await sendEmailOtp(email, otp, 'Ký duyệt hợp đồng điện tử thuê điểm đặt ong');
+    } catch (err) {
+        otpStore.delete(key);
+        throw new AppError(500, `Không thể gửi email OTP: ${err.message || 'Lỗi dịch vụ email.'}`);
+    }
+
     await beekeeping.notify(
-        await poolPromise,
+        pool,
         req.user.id,
         'Mã OTP ký hợp đồng',
-        `Mã OTP ký hợp đồng ${contract.tenHopDong || contractId} là ${otp}. Hiệu lực 5 phút.`,
+        `Mã OTP đã được gửi đến email ${email}. Vui lòng kiểm tra hộp thư đến hoặc thư rác.`,
         'Cao'
     );
-    res.json({ success: true, message: 'Đã gửi mã OTP vào mục thông báo.', data: { demoOtp: otp } });
+
+    res.json({
+        success: true,
+        message: `Đã gửi mã OTP đến ${email}`,
+        emailNhan: email,
+        data: { emailNhan: email }
+    });
 });
 
 exports.signContract = asyncHandler(async (req, res) => {
@@ -233,10 +259,11 @@ exports.signContract = asyncHandler(async (req, res) => {
     const otpInput = String(req.body?.otp ?? '').trim();
     const key = `${req.user.id}:${contractId}`;
     const record = otpStore.get(key);
-    
+
     if (!record || record.expires < Date.now() || record.otp !== otpInput) {
         throw new AppError(400, 'Mã OTP không chính xác hoặc đã hết hạn.');
     }
+
     otpStore.delete(key);
     const signed = await beekeeping.signContract(req.user, contractId);
     res.json({ success: true, message: 'Đã ký hợp đồng thành công.', data: signed });
